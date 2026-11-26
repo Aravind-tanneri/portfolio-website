@@ -6,6 +6,7 @@ const navLinks = [
   { label: 'git log',       href: '#experience' },
   { label: 'whoami',        href: '#about'      },
   { label: 'pwd',           href: '#pwd'        },
+  { label: 'islands',       href: '#islands'    },
   { label: 'touch contact', href: '#contact'    },
 ];
 
@@ -40,7 +41,7 @@ const Navbar = () => {
           </a>
 
           {/* Desktop nav links — right side */}
-          <div className="hidden md:flex items-center gap-8 font-space text-[11px] tracking-[0.2em] uppercase">
+          <div className="hidden md:flex items-center gap-4 lg:gap-8 font-space text-[11px] tracking-[0.16em] lg:tracking-[0.2em] uppercase">
             {navLinks.map((link, i) => (
               <React.Fragment key={link.href}>
                 <a

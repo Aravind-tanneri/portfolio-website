@@ -1,54 +1,156 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import aboutData from '../data/about.json';
+import islandsConfig from '../data/islands.json';
+import { mergeLiveStatsIntoIslands } from '../utils/cpStatsSync';
+import { getIslandSummary, getStatusStyle } from '../utils/islandProgress';
 
-// Terminal progress bar component
-const ProgressBar = ({ label, pct, delay = 0 }) => {
+const WAVE_GLYPHS = '░▒▓█▓▒';
+
+const buildWaveBar = (offset, width = 24) => {
+  let out = '';
+  for (let i = 0; i < width; i += 1) {
+    const pos = (i - offset + width * 10) % width;
+    out += pos < WAVE_GLYPHS.length ? WAVE_GLYPHS[pos] : '░';
+  }
+  return out;
+};
+
+// Terminal progress bar synced with Achievement Islands status and live telemetry
+const FocusBar = ({ island, delay = 0 }) => {
+  const summary = getIslandSummary(island);
+  const hasNumeric = summary.averagePct !== null;
+  const targetPct = hasNumeric ? summary.averagePct : 0;
+  const isInactive = island.status === 'INACTIVE';
+  const isWave = !isInactive && !hasNumeric;
+  const isCatchUp = island.status === 'NEED TO CATCH UP';
+
   const [current, setCurrent] = useState(0);
-  const [started, setStarted] = useState(false);
+  const [waveOffset, setWaveOffset] = useState(0);
 
   useEffect(() => {
-    if (!started) return;
-    const timeout = setTimeout(() => {
-      const interval = setInterval(() => {
+    if (isInactive || targetPct === 0) return undefined;
+
+    let intervalId;
+    const timeoutId = setTimeout(() => {
+      intervalId = setInterval(() => {
         setCurrent((prev) => {
-          if (prev >= pct) {
-            clearInterval(interval);
-            return pct;
+          if (prev >= targetPct) {
+            clearInterval(intervalId);
+            return targetPct;
           }
           return prev + 1;
         });
-      }, 30);
-      return () => clearInterval(interval);
+      }, 25);
     }, delay);
-    return () => clearTimeout(timeout);
-  }, [started, pct, delay]);
+
+    return () => {
+      clearTimeout(timeoutId);
+      if (intervalId) clearInterval(intervalId);
+    };
+  }, [isInactive, targetPct, delay]);
 
   useEffect(() => {
-    setStarted(true);
-  }, []);
+    if (!isWave) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return undefined;
+    }
 
-  const filled = Math.round((current / 100) * 24);
-  const bar = '█'.repeat(filled) + '░'.repeat(24 - filled);
+    const waveId = setInterval(() => {
+      setWaveOffset((prev) => (prev + 1) % 24);
+    }, 95);
+
+    return () => clearInterval(waveId);
+  }, [isWave]);
+
+  const displayPct = isInactive ? 0 : Math.min(targetPct, current);
+  const filled = Math.round((displayPct / 100) * 24);
+  const bar = isWave
+    ? buildWaveBar(waveOffset)
+    : '█'.repeat(filled) + '░'.repeat(24 - filled);
+  const statusStyle = getStatusStyle(island.status);
+
+  const rightLabel = isInactive
+    ? island.activePeriodInfo?.phase === 'upcoming'
+      ? `INACTIVE · T-${island.activePeriodInfo.daysUntilStart}D`
+      : 'INACTIVE'
+    : hasNumeric
+      ? `${displayPct}%`
+      : island.status;
 
   return (
-    <div className="font-space text-[10px] md:text-xs space-y-1">
-      <div className="flex justify-between text-brand-gray/70">
-        <span className="tracking-wide text-brand-light/90">&gt; {label}</span>
-        <span className="text-brand-teal font-medium">{current}%</span>
+    <div className={`font-space text-[10px] md:text-xs space-y-1 ${isInactive ? 'opacity-55' : ''}`}>
+      <div className="flex justify-between gap-3 text-brand-gray/70">
+        <span className="tracking-wide text-brand-light/90 truncate">
+          &gt; {island.name}
+        </span>
+        <span
+          className={`font-medium flex-shrink-0 ${
+            isInactive
+              ? 'text-neutral-400'
+              : isCatchUp
+                ? 'text-[#d16d64]'
+                : statusStyle.text
+          }`}
+        >
+          {rightLabel}
+        </span>
       </div>
-      <div className="text-brand-teal/70 tracking-[0.05em] overflow-hidden whitespace-nowrap font-mono">
+      <div
+        className={`tracking-[0.05em] overflow-hidden whitespace-nowrap font-mono ${
+          isInactive
+            ? 'text-neutral-600'
+            : isCatchUp
+              ? 'text-[#d16d64]/70'
+              : 'text-brand-teal/70'
+        }`}
+      >
         [{bar}]
       </div>
     </div>
   );
 };
 
-const Pwd = () => {
+const STATUS_ORDER = {
+  'ON TRACK': 0,
+  ACTIVE: 0,
+  'NEED TO CATCH UP': 1,
+  INACTIVE: 2,
+};
+
+const Pwd = ({ liveStats = null }) => {
   const [isVisible, setIsVisible] = useState(false);
   const [activeTab, setActiveTab] = useState('status');
   const sectionRef = useRef(null);
 
+  const islands = useMemo(() => {
+    const merged = mergeLiveStatsIntoIslands(islandsConfig.islands || [], liveStats);
+    return [...merged].sort((a, b) => {
+      const rankA = STATUS_ORDER[a.status] ?? 99;
+      const rankB = STATUS_ORDER[b.status] ?? 99;
+      if (rankA !== rankB) return rankA - rankB;
+
+      if (a.status === 'INACTIVE') {
+        const daysA = a.activePeriodInfo?.daysUntilStart ?? Infinity;
+        const daysB = b.activePeriodInfo?.daysUntilStart ?? Infinity;
+        return daysA - daysB;
+      }
+
+      const pctA = getIslandSummary(a).averagePct ?? 0;
+      const pctB = getIslandSummary(b).averagePct ?? 0;
+      return pctB - pctA;
+    });
+  }, [liveStats]);
+
+  const activeFocusNames = useMemo(
+    () =>
+      islands
+        .filter((island) => island.status !== 'INACTIVE')
+        .map((island) => island.shortName || island.name),
+    [islands]
+  );
+
   useEffect(() => {
+    const el = sectionRef.current;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -58,13 +160,13 @@ const Pwd = () => {
       { threshold: 0.15 }
     );
 
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
+    if (el) {
+      observer.observe(el);
     }
 
     return () => {
-      if (sectionRef.current) {
-        observer.unobserve(sectionRef.current);
+      if (el) {
+        observer.unobserve(el);
       }
     };
   }, []);
@@ -163,13 +265,8 @@ const Pwd = () => {
 
                 <div className="space-y-4 pl-0 md:pl-2">
                   {isVisible &&
-                    aboutData.currentWork.focus.map((item, i) => (
-                      <ProgressBar
-                        key={item.label}
-                        label={item.label}
-                        pct={item.pct}
-                        delay={i * 300}
-                      />
+                    islands.map((island, i) => (
+                      <FocusBar key={island.id} island={island} delay={i * 180} />
                     ))}
                 </div>
               </div>
@@ -186,10 +283,10 @@ const Pwd = () => {
                   <span className="text-brand-teal font-medium">OS:</span> Arch Linux x86_64
                 </p>
                 <p>
-                  <span className="text-brand-teal font-medium">Host:</span> NIT Andhra Pradesh (CSE'29)
+                  <span className="text-brand-teal font-medium">Host:</span> NIT Andhra Pradesh (CSE&apos;29)
                 </p>
                 <p>
-                  <span className="text-brand-teal font-medium">Kernel:</span> 8.4.4-zen 8(DSA & Web)
+                  <span className="text-brand-teal font-medium">Kernel:</span> 8.4.4-zen 8(DSA &amp; Web)
                 </p>
                 <p>
                   <span className="text-brand-teal font-medium">Uptime:</span> 2nd Year B.Tech
@@ -207,7 +304,10 @@ const Pwd = () => {
                   <span className="text-brand-teal font-medium">Languages:</span> C++, Python, JS, TS
                 </p>
                 <p>
-                  <span className="text-brand-teal font-medium">Focus:</span> Competitive Programming & Fullstack
+                  <span className="text-brand-teal font-medium">Focus:</span>{' '}
+                  {activeFocusNames.length > 0
+                    ? activeFocusNames.join(', ')
+                    : 'Competitive Programming & Fullstack'}
                 </p>
                 <p>
                   <span className="text-brand-teal font-medium">Terminal:</span> Alacritty / Ghostty

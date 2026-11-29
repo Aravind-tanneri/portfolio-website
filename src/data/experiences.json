@@ -2,11 +2,11 @@
   {
     "id": "6",
     "type": "work",
-    "period": "September 2026 - Present",
-    "title": "AshwiniCare Pvt Ltd",
+    "period": "September 2026 - November 2026",
+    "title": "AshwiniCare",
     "org": "Intern",
     "location": "Remote",
-    "description": "Developing a WhatsApp-First CRM for clinics and hospitals to manage doctor appointments, patient bookings, and online consultations through an integrated dashboard.",
+    "description": "Developed a WhatsApp-First CRM for clinics and hospitals to manage doctor appointments, patient bookings, and online consultations through an integrated dashboard.",
     "tags": ["React", "Node.js", "Postgress","Prisma","Express", "Whatsapp Business API", "AWS","TypeScript"]
   },
   {

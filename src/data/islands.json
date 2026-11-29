@@ -216,13 +216,13 @@
       "status": "ACTIVE",
       "activities": [
         {
-          "title": "AshwiniCare Pvt Ltd — Full Stack Intern",
-          "description": "Remote online part-time internship building a WhatsApp-first clinic CRM (React, TypeScript, Node.js, PostgreSQL, Prisma, Docker).",
+          "title": "AshwiniCare — Full Stack Intern",
+          "description": "Completed remote online part-time internship (Sep–Nov 2026) building a WhatsApp-first clinic CRM (React, TypeScript, Node.js, PostgreSQL, Prisma, Docker).",
           "current": null,
           "target": null,
           "unit": "remote · part-time",
           "progress": null,
-          "status": "ACTIVE",
+          "status": "COMPLETED",
           "milestones": []
         },
         {

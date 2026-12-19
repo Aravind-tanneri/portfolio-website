@@ -14,30 +14,10 @@
     "type": "work",
     "period": "September 2026 - Present",
     "title": "Development LEAD",
-    "org": "Google Developer Student Club (GDSC)",
+    "org": "GDG on Campus",
     "location": "NIT ANDHRA PRADESH",
     "description": "Contributing to technical initiatives, workshops, and development activities, helping students learn and build projects using modern software technologies.",
     "tags": ["Web Development", "MERN"]
-  },
-  {
-    "id": "4",
-    "type": "project",
-    "period": "May-June 2026",
-    "title": "StudyNotion",
-    "org": "Personal Project",
-    "location": "Remote",
-    "description": "Built a full-stack EdTech platform with separate student and instructor workflows, course management, authentication, and cloud-based content delivery.",
-    "tags": ["React", "Node.js", "MongoDB", "Express"]
-  },
-  {
-    "id": "2",
-    "type": "learning",
-    "period": "August 2025 — PRESENT",
-    "title": "Competitive Programming",
-    "org": "Codeforces / LeetCode",
-    "location": "Online",
-    "description": "Regularly solving algorithmic problems and participating in competitive programming contests, focusing on data structures, greedy algorithms, dynamic programming, graphs, and problem solving.",
-    "tags": ["C++", "Algorithms", "Competitive Programming"]
   },
   {
     "id": "3",

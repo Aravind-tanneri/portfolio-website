@@ -5,8 +5,6 @@ const navLinks = [
   { label: 'cd projects',   href: '#projects'   },
   { label: 'git log',       href: '#experience' },
   { label: 'whoami',        href: '#about'      },
-  { label: 'pwd',           href: '#pwd'        },
-  { label: 'islands',       href: '#islands'    },
   { label: 'touch contact', href: '#contact'    },
 ];
 

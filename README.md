@@ -1,7 +1,8 @@
 # Aravind Tanneri — Portfolio
 
-A small corner of the internet to document what I'm learning, building, and experimenting with.
+https://github.com/user-attachments/assets/1e3ce120-b42e-4476-88b6-8d72777d3af8
 
+A small corner of the internet to document what I'm learning, building, and experimenting with.
 Built with **React** and **Tailwind CSS**, with a terminal-inspired interface.
 
 ### What's inside

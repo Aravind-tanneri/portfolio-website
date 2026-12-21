@@ -21,6 +21,16 @@ I'm still learning, so this portfolio will probably change quite a bit over time
 * JavaScript
 * Vite
 
+### Architecture
+
+```mermaid
+flowchart LR
+  Main[main.jsx] --> App[App.jsx]
+  App --> Navbar & Hero & Projects & Experience & About & Contact
+  Data["src/data/*.json"] --> Hero & Projects & Experience & About
+  Assets["src/assets/*"] --> Hero & Projects & About
+```
+
 ### Run locally
 
 ```bash
